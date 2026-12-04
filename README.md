@@ -33,7 +33,7 @@ Each release's notes list what changed.
 Or try it for one Pi run without adding it to settings. Run `/logout` before you end such a trial: without this package Pi cannot use the stored sign-in, and it then leaves `mistral` unavailable, even with `MISTRAL_API_KEY` set.
 
 ```sh
-pi -e https://github.com/5omeOtherGuy/pi-mistral-subscription --model mistral/mistral-medium-3.5
+pi -e https://github.com/5omeOtherGuy/pi-mistral-subscription --model mistral/mistral-medium-latest
 ```
 
 For local development from a checkout:
@@ -91,7 +91,7 @@ Pi's catalog supplies model availability, reasoning levels, image support, and o
 
 Older Pi versions may need to fetch the online catalog before models such as Large 4 and GLM 5.3 appear. Open `/model` in an interactive session to refresh the catalog. Print mode uses Pi's bundled catalog and any catalog it has already fetched.
 
-Small does not always see images: it often answers that it received none, more so with reasoning on, and Mistral's API does the same without Pi. Use `--thinking off` and retry, or pick Medium 3.5 for images.
+Small does not always see images: it often answers that it received none, more so with reasoning on, and Mistral's API does the same without Pi. Use `--thinking off` and retry, or pick Medium (`mistral-medium-latest`) for images.
 
 ## Migrate from `mistral-subscription`
 
