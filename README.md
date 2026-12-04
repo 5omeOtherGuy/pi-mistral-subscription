@@ -79,7 +79,7 @@ Without a sign-in, this package changes nothing about the `mistral` provider.
 
 Mistral plans include two monthly allowances: Vibe & Studio usage for Mistral's own products, and a smaller API usage allowance. From the billing cycle starting 1 December 2026, usage through tools that are not Mistral products, such as Pi, counts against the **API** allowance, even when you signed in with your subscription. Mistral's own products (Vibe CLI, Studio) keep the Vibe & Studio allowance. The Free plan no longer includes any API usage. Sources: Mistral's [Subscription documentation](https://docs.mistral.ai/admin/billing-usage/subscriptions) and its email to subscribers of 23 November 2026.
 
-When the API allowance runs out, requests can stop until the next billing period unless pay-as-you-go is on; it is off by default. The sign-in still saves you creating a key in the console, but it draws the same allowance as a plain API key.
+When the API allowance runs out, requests can stop until the next billing period unless pay-as-you-go is on; it is off by default. Pay-as-you-go draws prepaid credits (for existing pay-as-you-go accounts from 4 January 2027): at a zero balance, requests fail with HTTP 402, code 2308, until you add credits or turn on auto recharge in the Admin Panel. Source: Mistral's [Billing documentation](https://docs.mistral.ai/admin/billing-usage/billing). The sign-in still saves you creating a key in the console, but it draws the same allowance as a plain API key.
 
 This package does not pose as Mistral's Vibe client to get the Vibe & Studio allowance ([#45](https://github.com/5omeOtherGuy/pi-mistral-subscription/issues/45)).
 
