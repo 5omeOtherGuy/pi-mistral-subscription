@@ -16,10 +16,12 @@ async function withRuntime<T>(
   credentials: Record<string, unknown>,
   run: (runtime: ModelRuntime) => Promise<T>,
   extended = true,
+  modelsConfig?: unknown,
 ): Promise<T> {
   const dir = await mkdtemp(join(tmpdir(), "pi-mistral-"));
   try {
     await writeFile(join(dir, "auth.json"), JSON.stringify(credentials));
+    if (modelsConfig) await writeFile(join(dir, "models.json"), JSON.stringify(modelsConfig));
     const runtime = await ModelRuntime.create({
       authPath: join(dir, "auth.json"),
       modelsPath: join(dir, "models.json"),
@@ -74,25 +76,41 @@ test("does not add models that Pi's catalog omits", () => {
   assert.deepEqual(subscriptionModels([]), []);
 });
 
+// Newer Pi catalogs no longer list the blocked IDs, so add one to prove the filter runs.
+const blocked = "pixtral-large-latest";
+const { provider: _, ...blockedModel } = model(blocked);
+const withBlocked = { providers: { mistral: { models: [blockedModel] } } };
+
 test("API-key use of the built-in provider stays exactly as Pi ships it", async () => {
   const credentials = { mistral: { type: "api_key", key: KEY } };
-  const plain = await withRuntime(credentials, async (runtime) => [...runtime.getModels("mistral")], false);
-  const extended = await withRuntime(credentials, async (runtime) => [...runtime.getModels("mistral")]);
-  assert.ok(plain.length > 0);
+  const list = async (runtime: ModelRuntime) => [...runtime.getModels("mistral")];
+  const plain = await withRuntime(credentials, list, false, withBlocked);
+  const extended = await withRuntime(credentials, list, true, withBlocked);
+  assert.ok(ids(plain).includes(blocked));
   assert.deepEqual(extended, plain);
 });
 
 test("a browser sign-in filters Pi's catalog without changing visible model metadata", async () => {
-  const plain = await withRuntime({ mistral: { type: "api_key", key: KEY } }, async (runtime) => [
-    ...runtime.getModels("mistral"),
-  ]);
+  const plain = await withRuntime(
+    { mistral: { type: "api_key", key: KEY } },
+    async (runtime) => [...runtime.getModels("mistral")],
+    true,
+    withBlocked,
+  );
+  assert.ok(ids(plain).includes(blocked));
 
-  await withRuntime({ mistral: oauth }, async (runtime) => {
-    const signedIn = runtime.getModels("mistral");
-    assert.ok(signedIn.length > 0);
-    assert.deepEqual(signedIn, subscriptionModels(plain));
-    assert.equal(runtime.isUsingSubscription("mistral"), true);
-  });
+  await withRuntime(
+    { mistral: oauth },
+    async (runtime) => {
+      const signedIn = runtime.getModels("mistral");
+      assert.ok(signedIn.length > 0);
+      assert.ok(!ids(signedIn).includes(blocked));
+      assert.deepEqual(signedIn, subscriptionModels(plain));
+      assert.equal(runtime.isUsingSubscription("mistral"), true);
+    },
+    true,
+    withBlocked,
+  );
 });
 
 // Regression: removing this provider moves saved defaults and resumed sessions

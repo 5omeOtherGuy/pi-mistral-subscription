@@ -33,7 +33,7 @@ Each release's notes list what changed.
 Or try it for one Pi run without adding it to settings. Run `/logout` before you end such a trial: without this package Pi cannot use the stored sign-in, and it then leaves `mistral` unavailable, even with `MISTRAL_API_KEY` set.
 
 ```sh
-pi -e https://github.com/5omeOtherGuy/pi-mistral-subscription --model mistral/mistral-medium-3.5
+pi -e https://github.com/5omeOtherGuy/pi-mistral-subscription --model mistral/mistral-medium-latest
 ```
 
 For local development from a checkout:
@@ -91,7 +91,7 @@ Pi's catalog supplies model availability, reasoning levels, image support, and o
 
 Older Pi versions may need to fetch the online catalog before models such as Large 4 and GLM 5.3 appear. Open `/model` in an interactive session to refresh the catalog. Print mode uses Pi's bundled catalog and any catalog it has already fetched.
 
-Small does not always see images: it often answers that it received none, more so with reasoning on, and Mistral's API does the same without Pi. Use `--thinking off` and retry, or pick Medium 3.5 for images.
+Small does not always see images: it often answers that it received none, more so with reasoning on, and Mistral's API does the same without Pi. Use `--thinking off` and retry, or pick Medium (`mistral-medium-latest`) for images.
 
 ## Migrate from `mistral-subscription`
 
@@ -101,11 +101,11 @@ Earlier releases added a separate provider called `mistral-subscription`. It sti
 2. Replace `mistral-subscription/` with `mistral/` in your settings, such as `enabledModels` and `defaultModel`, and `defaultProvider` with `mistral`.
 3. Run `/logout` and remove the old `mistral-subscription` entry. Do not revoke its key in the Mistral console: the new sign-in returned the same key in our check, so revoking it would end both.
 
-`devstral-small-latest` has no equivalent in Pi's catalog; `devstral-latest` and `devstral-medium-latest` work. A session that was started with the old provider keeps using it. If you remove the package, or a later release drops that provider, Pi moves such sessions and defaults to another model or provider without a clear warning, so migrate first.
+Pi 1.6.1 and newer no longer list `mistral-medium-3.5` or any Devstral model, because Mistral retired them; switch those to another model such as `mistral-medium-latest`. A session that was started with the old provider keeps using it. If you remove the package, or a later release drops that provider, Pi moves such sessions and defaults to another model or provider without a clear warning, so migrate first.
 
 ## Compatibility
 
-- **Pi**: 0.99.0 or newer (`peerDependencies`). CI installs Pi 1.4.0 from the committed lockfile.
+- **Pi**: 0.99.0 or newer (`peerDependencies`). CI installs Pi 1.8.0 from the committed lockfile.
 - **Node.js**: 22.19.0 or newer (`engines`). CI runs Node 22 on Ubuntu 24.04.
 - **Mistral**: a Pro or higher subscription with access through Mistral AI Studio.
 
