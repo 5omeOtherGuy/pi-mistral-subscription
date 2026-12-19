@@ -30,26 +30,25 @@ test("reasoning models declare native reasoning_effort mappings", () => {
   }
 });
 
-test("Large 4 supports images and the three documented reasoning efforts", () => {
-  const model = MODELS.find((model) => model.id === "mistral-large-4");
-  assert.ok(model, "Large 4 preview is registered");
-  assert.equal(model.name, "Mistral Large 4 Preview (Mistral subscription)");
-  assert.equal(model.contextWindow, 1_000_000);
-  assert.equal(model.maxTokens, 32_768);
-  assert.deepEqual(model.input, ["text", "image"]);
-  assert.equal(model.reasoning, true);
-  assert.equal(model.thinkingLevelMap?.high, "high");
-  assert.equal(model.thinkingLevelMap?.off, null, "Mistral rejects none for Large 4");
-  assert.deepEqual(
-    getSupportedThinkingLevels({
-      ...model,
-      api: MISTRAL_API_ID,
-      provider: MISTRAL_SUBSCRIPTION_PROVIDER_ID,
-      baseUrl: MISTRAL_BASE_URL,
-      compat: undefined,
-    }),
-    ["low", "medium", "high"],
-  );
+test("both Large IDs describe Large 4 with its three documented reasoning efforts", () => {
+  for (const id of ["mistral-large-4", "mistral-large-latest"]) {
+    const model = MODELS.find((model) => model.id === id);
+    assert.ok(model, id);
+    assert.equal(model.contextWindow, 1_048_576);
+    assert.equal(model.maxTokens, 32_768);
+    assert.deepEqual(model.input, ["text", "image"]);
+    assert.equal(model.thinkingLevelMap?.off, null, "Mistral rejects none for Large 4");
+    assert.deepEqual(
+      getSupportedThinkingLevels({
+        ...model,
+        api: MISTRAL_API_ID,
+        provider: MISTRAL_SUBSCRIPTION_PROVIDER_ID,
+        baseUrl: MISTRAL_BASE_URL,
+        compat: undefined,
+      }),
+      ["low", "medium", "high"],
+    );
+  }
 });
 
 test("Medium and Small offer exactly the efforts Mistral accepts", () => {

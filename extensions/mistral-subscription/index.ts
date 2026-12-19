@@ -9,9 +9,16 @@ import {
   MODELS,
 } from "../../src/models.ts";
 
+// Pi 1.6.1 and newer list neither ID under `mistral`. Mistral names Large 4 as
+// the replacement for Medium 3.5, which in turn replaced Devstral.
+const REPLACEMENTS: Record<string, string> = {
+  "devstral-small-latest": "mistral-large-latest",
+  "mistral-medium-3.5": "mistral-large-latest",
+};
+
 function warnIfDeprecated(model: ExtensionContext["model"], ctx: ExtensionContext) {
   if (model?.provider !== MISTRAL_SUBSCRIPTION_PROVIDER_ID) return;
-  const replacement = model.id === "devstral-small-latest" ? "devstral-latest" : model.id;
+  const replacement = REPLACEMENTS[model.id] ?? model.id;
   ctx.ui.notify(
     `${MISTRAL_SUBSCRIPTION_PROVIDER_ID} is deprecated. Run /login, sign in to Mistral, and use mistral/${replacement}.`,
     "warning",
