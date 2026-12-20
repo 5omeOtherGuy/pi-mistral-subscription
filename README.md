@@ -105,7 +105,7 @@ Pi 1.6.1 and newer no longer list `mistral-medium-3.5` or any Devstral model, be
 
 ## Compatibility
 
-- **Pi**: 0.99.0 or newer (`peerDependencies`). CI installs Pi 1.8.0 from the committed lockfile.
+- **Pi**: 0.99.0 or newer (`peerDependencies`). CI installs Pi 1.10.0 from the committed lockfile.
 - **Node.js**: 22.19.0 or newer (`engines`). CI runs Node 22 on Ubuntu 24.04.
 - **Mistral**: a Pro or higher subscription with access through Mistral AI Studio.
 
