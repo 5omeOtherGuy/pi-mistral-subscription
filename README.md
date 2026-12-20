@@ -33,7 +33,7 @@ Each release's notes list what changed.
 Or try it for one Pi run without adding it to settings. Run `/logout` before you end such a trial: without this package Pi cannot use the stored sign-in, and it then leaves `mistral` unavailable, even with `MISTRAL_API_KEY` set.
 
 ```sh
-pi -e https://github.com/5omeOtherGuy/pi-mistral-subscription --model mistral/mistral-medium-latest
+pi -e https://github.com/5omeOtherGuy/pi-mistral-subscription --model mistral/mistral-large-latest
 ```
 
 For local development from a checkout:
@@ -79,7 +79,7 @@ Without a sign-in, this package changes nothing about the `mistral` provider.
 
 Mistral plans include two monthly allowances: Vibe & Studio usage for Mistral's own products, and a smaller API usage allowance. From the billing cycle starting 1 December 2026, usage through tools that are not Mistral products, such as Pi, counts against the **API** allowance, even when you signed in with your subscription. Mistral's own products (Vibe CLI, Studio) keep the Vibe & Studio allowance. The Free plan no longer includes any API usage. Sources: Mistral's [Subscription documentation](https://docs.mistral.ai/admin/billing-usage/subscriptions) and its email to subscribers of 23 November 2026.
 
-When the API allowance runs out, requests can stop until the next billing period unless pay-as-you-go is on; it is off by default. Pay-as-you-go draws prepaid credits (for existing pay-as-you-go accounts from 4 January 2027): at a zero balance, requests fail with HTTP 402, code 2308, until you add credits or turn on auto recharge in the Admin Panel. Source: Mistral's [Billing documentation](https://docs.mistral.ai/admin/billing-usage/billing). The sign-in still saves you creating a key in the console, but it draws the same allowance as a plain API key.
+When the API allowance runs out, requests can stop until the next billing period unless pay-as-you-go is on; it is off by default. Pay-as-you-go draws prepaid credits (for existing pay-as-you-go accounts from 4 January 2027): at a zero balance, requests fail with HTTP 402, code 2308, until you add credits or turn on auto recharge in the Admin Panel. Source: Mistral's [Billing documentation](https://docs.mistral.ai/admin/billing-usage/billing). If you set a monthly overage spending cap and reach it, pay-as-you-go requests fail with HTTP 402, code 2300, until the next month or a higher cap. Source: [Subscription documentation](https://docs.mistral.ai/admin/billing-usage/subscriptions#monthly-overage-spending-cap). The sign-in still saves you creating a key in the console, but it draws the same allowance as a plain API key.
 
 This package does not pose as Mistral's Vibe client to get the Vibe & Studio allowance ([#45](https://github.com/5omeOtherGuy/pi-mistral-subscription/issues/45)).
 
@@ -89,9 +89,13 @@ Pi shows the API-equivalent price of what you use. That figure is not a bill.
 
 Pi's catalog supplies model availability, reasoning levels, image support, and output limits for the built-in `mistral` provider. When you sign in, the extension hides IDs that Mistral rejected during a subscription check on 2026-10-31.
 
-Older Pi versions may need to fetch the online catalog before models such as Large 4 and GLM 5.3 appear. Open `/model` in an interactive session to refresh the catalog. Print mode uses Pi's bundled catalog and any catalog it has already fetched.
+Some models are in Pi's online catalog before they are in its bundled one. Pi 1.10.0 does not bundle [Mistral 5 Flash](https://docs.mistral.ai/models/mistral-5-flash) (`mistral-5-flash`) or [Mistral 5 Nano](https://docs.mistral.ai/models/mistral-5-nano) (`mistral-5-nano`), and older Pi versions may also lack Large 4, GLM 5.3 or GLM 5.4. Open `/model` in an interactive session to refresh the catalog. Print mode uses Pi's bundled catalog and any catalog it has already fetched.
 
-Small does not always see images: it often answers that it received none, more so with reasoning on, and Mistral's API does the same without Pi. Use `--thinking off` and retry, or pick Medium (`mistral-medium-latest`) for images.
+Mistral 5 Flash and Nano take text and images, have a 1M-token context window and offer the reasoning levels `low`, `high` and `max`. They are public previews: Mistral may [update them silently or retire them with one month's notice](https://docs.mistral.ai/inference/model-lifecycle). They are newer than the subscription check above.
+
+Mistral [deprecated Medium 3.5](https://docs.mistral.ai/models/mistral-medium-3-5-26-04) (`mistral-medium-latest`) and retires it on 30 April 2027. Its replacement is Large 4 (`mistral-large-latest`).
+
+Small does not always see images: it often answers that it received none, more so with reasoning on, and Mistral's API does the same without Pi. Use `--thinking off` and retry, or pick another model that takes images, such as Large 4 (`mistral-large-latest`).
 
 ## Migrate from `mistral-subscription`
 
@@ -101,11 +105,11 @@ Earlier releases added a separate provider called `mistral-subscription`. It sti
 2. Replace `mistral-subscription/` with `mistral/` in your settings, such as `enabledModels` and `defaultModel`, and `defaultProvider` with `mistral`.
 3. Run `/logout` and remove the old `mistral-subscription` entry. Do not revoke its key in the Mistral console: the new sign-in returned the same key in our check, so revoking it would end both.
 
-Pi 1.6.1 and newer no longer list `mistral-medium-3.5` or any Devstral model, because Mistral retired them; switch those to another model such as `mistral-medium-latest`. A session that was started with the old provider keeps using it. If you remove the package, or a later release drops that provider, Pi moves such sessions and defaults to another model or provider without a clear warning, so migrate first.
+Pi 1.6.1 and newer no longer list `mistral-medium-3.5` or any Devstral model; switch those to another model such as `mistral-large-latest`. A session that was started with the old provider keeps using it. If you remove the package, or a later release drops that provider, Pi moves such sessions and defaults to another model or provider without a clear warning, so migrate first.
 
 ## Compatibility
 
-- **Pi**: 0.99.0 or newer (`peerDependencies`). CI installs Pi 1.8.0 from the committed lockfile.
+- **Pi**: 0.99.0 or newer (`peerDependencies`). CI installs Pi 1.10.0 from the committed lockfile.
 - **Node.js**: 22.19.0 or newer (`engines`). CI runs Node 22 on Ubuntu 24.04.
 - **Mistral**: a Pro or higher subscription with access through Mistral AI Studio.
 

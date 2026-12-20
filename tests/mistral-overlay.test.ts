@@ -9,6 +9,7 @@ import { type ExtensionAPI, ModelRuntime } from "@earendil-works/pi-coding-agent
 
 import mistralSubscriptionExtension from "../extensions/mistral-subscription/index.ts";
 import { subscriptionModels } from "../src/mistral-overlay.ts";
+import { MODELS } from "../src/models.ts";
 
 const KEY = ["placeholder", "test", "key"].join("-");
 
@@ -61,7 +62,7 @@ function model(id: string): Model<Api> {
 }
 
 test("removes the hidden IDs and preserves the entries Pi provided", () => {
-  const visible = [model("mistral-large-4"), model("zai-glm-5-2"), model("deepseek-v4-1-flash-1017")];
+  const visible = ["mistral-large-4", "mistral-5-flash", "mistral-5-nano", "zai-glm-5-4"].map(model);
   const models = subscriptionModels([model("pixtral-large-latest"), ...visible, model("labs-leanstral-1-5-1")]);
 
   assert.deepEqual(models, visible);
@@ -123,4 +124,24 @@ test("the deprecated provider keeps existing logins and model names working", as
     assert.ok((await runtime.getAvailable("mistral-subscription")).length > 0);
     assert.equal(runtime.isUsingSubscription("mistral-subscription"), true);
   });
+});
+
+test("the deprecation warning only names models Pi lists under mistral", async () => {
+  const handlers = new Map<string, (event: unknown, ctx: unknown) => void>();
+  mistralSubscriptionExtension({
+    registerProvider: () => {},
+    registerCommand: () => {},
+    on: (name: string, handler: (event: unknown, ctx: unknown) => void) => handlers.set(name, handler),
+  } as unknown as ExtensionAPI);
+  const listed = await withRuntime({ mistral: oauth }, async (runtime) => ids(runtime.getModels("mistral")));
+
+  for (const { id } of MODELS) {
+    const messages: string[] = [];
+    handlers.get("model_select")?.(
+      { model: { id, provider: "mistral-subscription" } },
+      { ui: { notify: (message: string) => messages.push(message) } },
+    );
+    const replacement = messages[0]?.match(/use mistral\/(\S+)\.$/)?.[1];
+    assert.ok(replacement && listed.includes(replacement), `${id} -> ${replacement}`);
+  }
 });
