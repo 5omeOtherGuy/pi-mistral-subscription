@@ -109,9 +109,9 @@ test("Medium and Small send only the efforts Mistral accepts", async () => {
 });
 
 test("non-reasoning models omit reasoning parameters", async () => {
-  const large = await requestPayload("mistral-large-latest");
-  assert.equal(large.reasoning_effort, undefined);
-  assert.equal(large.prompt_mode, undefined);
+  const payload = await requestPayload("ministral-14b-2512", { reasoning: "high" });
+  assert.equal(payload.reasoning_effort, undefined);
+  assert.equal(payload.prompt_mode, undefined);
 });
 
 test("extension delegates to Pi's native streaming implementation", () => {
