@@ -40,9 +40,8 @@
     "@biomejs/biome": "2.6.11",
     "@earendil-works/pi-ai": "1.10.0",
     "@earendil-works/pi-coding-agent": "1.10.0",
-    "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",
     "@types/node": "~22.20.8",
-    "secretlint": "^13.1.0",
+    "secretlint": "^14.1.0",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   }
